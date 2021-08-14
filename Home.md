@@ -29,7 +29,59 @@ WebRTC 虽然支持端对端通信，但是这并不意味着 WebRTC 不再需�
 **反射候选者**，表示的是获取 NAT 内主机的外网 IP 地址和端口。其优先级低于 主机候选者。也就是说当 WebRTC 尝试本地连接不通时，会尝试通过反射候选者获得的 IP 地址和端口进行连接。  
 **中继候选者**，表示的是中继服务器的 IP 地址与端口，即通过服务器中转媒体数据。当 WebRTC 客户端通信双方无法穿越 P2P NAT 时，为了保证双方可以正常通讯，此时只能通过服务器中转来保证服务质量了。  
 ### 两台终端通信的网络交互式连接建立图如下：
-<img src="https://github.com/hanjie511/testWebRtc/blob/main/NAT.png" width="600" heigth="500"/>
+<img src="https://github.com/hanjie511/testWebRtc/blob/main/NAT.png" width="600" heigth="500"/>  
+  
+从上图我们可以看出，在非本地局域网内 WebRTC 通过 STUN server 获得自己的外网 IP 和端口，然后通过信令服务器与远端的 WebRTC 交换网络信息。之后双方就可以尝试建立 P2P 连接了。当 NAT 穿越不成功时，则会通过 Relay server (TURN)中转。在本实践中我使用了集成了STUN SERVER和TURN SERVER的开源项目 [coturn](https://github.com/coturn/coturn) 来实现穿透服务器的搭建。  
+  
+### 注意：只有搭建了穿透服务器才能保证两台设备在外网的环境下进行音视频通话，如果两台设备都处于局域网中，则不需要搭建穿透服务器便能实现通信。  
+### 综上对三个问题的解释我们可以用下图来说明 WebRTC 点对点通信的基本原理：
+<img src="https://github.com/hanjie511/testWebRtc/blob/main/sdp.png" width="600" height="300" />
+<img src="https://github.com/hanjie511/testWebRtc/blob/main/functionPicture.png" width="600" height="300" />    
+ 
+**RTCPeerConnection 作为创建点对点连接的 API,是我们实现音视频实时通信的关键。在本文的实践中主要运用到 RTCPeerConnection 的以下方法：**   
+**媒体协商方法：**    
+  
+> * createOffer
+> * createAnswer
+> * setLocalDesccription
+> * setRemoteDesccription  
+ 
+**重要事件**    
+
+> * onicecandidate
+> * onaddstream    
+
+从上面的两图中不难发现，整个媒体协商过程可以简化为三个步骤对应上述四个媒体协商方法：  
+
+> * 呼叫端 Amy 创建 Offer(createOffer)并将 offer 消息（内容是呼叫端 Amy 的 SDP 信息）通过信令服务器传送给接收端 Bob,同时调用 setLocalDesccription 将含有本地 SDP 信息的 Offer 保存起来
+> * 接收端 Bob 收到对端的 Offer 信息后调用 setRemoteDesccription 方法将含有对端 SDP 信息的 Offer 保存起来，并创建 Answer(createAnswer)并将 Answer 消息（内容是接收端 Bob 的 SDP 信息）通过信令服务器传送给呼叫端 Amy
+> * 呼叫端 Amy 收到对端的 Answer 信息后调用 setRemoteDesccription 方法将含有对端 SDP 信息的 Answer 保存起来  
+经过上述三个步骤，则完成了 P2P 通信过程中的媒体协商部分，实际上在呼叫端以及接收端调用 setLocalDesccription 同时也开始了收集各端自己的网络信息(candidate)，然后各端通过监听事件 onicecandidate 收集到各自的 candidate 并通过信令服务器传送给对端，进而打通 P2P 通信的网络通道，并通过监听 onaddstream 事件拿到对方的视频流进而完成了整个视频通话过程。  
+## P2P音视频通话整个功能流程图如下：
+<img src="https://github.com/hanjie511/testWebRtc/blob/main/peerconnection.png" width="600" height="800" />  
+
+## 浏览器端体验地址：[https://www.hanjie666.cn/peerconnection_onebyone/index.html](https://www.hanjie666.cn/peerconnection_onebyone/index.html)  
+
+**使用说明：在浏览器中输入上面的网址，进入后输入房间号即可，房间号可以随意输入。通话的两端的房间号必须相同。目前只支持主流的浏览器，如谷歌的chrome浏览器、Microsoft Edge浏览器、苹果的Safari浏览器、火狐浏览器等。**    
+## Android端体验(请使用手机浏览器扫码下载)：  
+<img src="https://github.com/hanjie511/testWebRtc/blob/main/qrcode.png" width="300" height="300" />  
+
+**tips:可以在浏览器端和手机端输入相同的房间号进行测试(测试手机端和浏览器端能否互通)。测试过程中的两台设备不宜靠的太近，会产生啸叫。**   
+
+## 项目效果图： 
+<img src="https://github.com/hanjie511/testWebRtc/blob/main/testProgram.png" width="800"  height="500" />  
+
+参考链接：[https://juejin.cn/post/6896045087659130894](https://juejin.cn/post/6896045087659130894)  
+
+
+
+
+
+
+
+
+
+
 
 
 
