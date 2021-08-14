@@ -62,7 +62,7 @@ WebRTC 虽然支持端对端通信，但是这并不意味着 WebRTC 不再需�
 
 ## 浏览器端体验地址：[https://www.hanjie666.cn/peerconnection_onebyone/index.html](https://www.hanjie666.cn/peerconnection_onebyone/index.html)  
 
-**使用说明：在浏览器中输入上面的网址，进入后输入房间号即可，房间号可以随意输入。通话的两端的房间号必须相同。目前只支持主流的浏览器，如谷歌的chrome浏览器、Microsoft Edge浏览器、苹果的Safari浏览器、火狐浏览器等。**    
+**使用说明：在浏览器中输入上面的网址，进入后输入房间号即可，房间号可以随意输入。通话的两端的房间号必须相同。进入第二个页面后点击“Connect Sig Server”,目前只支持主流的浏览器，如谷歌的chrome浏览器、Microsoft Edge浏览器、苹果的Safari浏览器、火狐浏览器等。**    
 ## Android端体验(请使用手机浏览器扫码下载)：  
 <img src="https://github.com/hanjie511/testWebRtc/blob/main/qrcode.png" width="300" height="300" />  
 
